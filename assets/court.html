@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badminton Score Overlay</title>
+  <style>
+    :root {
+      --bg-card: rgba(15, 23, 42, 0.92);
+      --bg-header: rgba(30, 41, 59, 0.96);
+      --bg-points: #e11d48;
+      --bg-sets: rgba(51, 65, 85, 0.95);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-serve: #facc15;
+      --border-subtle: rgba(148, 163, 184, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .stage {
+      padding: 24px;
+    }
+
+    .score-bug {
+      display: inline-flex;
+      flex-direction: column;
+      min-width: 420px;
+      max-width: 640px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .score-bug.hidden {
+      display: none;
+    }
+
+    .bug-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 5px 12px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .bug-header .court-pill {
+      color: #e2e8f0;
+    }
+
+    .team-row {
+      display: grid;
+      grid-template-columns: 44px minmax(180px, 1fr) 22px auto 36px 52px;
+      align-items: center;
+      height: 44px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .team-row:last-child {
+      border-bottom: none;
+    }
+
+    .country {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-right: 1px solid rgba(148, 163, 184, 0.14);
+      height: 100%;
+    }
+
+    .player-name {
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .serve-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .serve-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-serve);
+      box-shadow: 0 0 8px var(--accent-serve);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .serve-dot.active {
+      opacity: 1;
+    }
+
+    .prev-sets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sets-won {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: var(--bg-sets);
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .current-points {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      background: var(--bg-points);
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div id="score-bug" class="score-bug hidden" aria-live="polite">
+      <div class="bug-header">
+        <span id="match-meta">BADMINTON</span>
+        <span id="court-label" class="court-pill">COURT</span>
+      </div>
+
+      <div class="team-row">
+        <div id="t1-country" class="country">---</div>
+        <div id="t1-name" class="player-name"></div>
+        <div class="serve-cell"><span id="t1-serve" class="serve-dot"></span></div>
+        <div id="t1-prev-sets" class="prev-sets"></div>
+        <div id="t1-sets-won" class="sets-won">0</div>
+        <div id="t1-points" class="current-points">0</div>
+      </div>
+
+      <div class="team-row">
+        <div id="t2-country" class="country">---</div>
+        <div id="t2-name" class="player-name"></div>
+        <div class="serve-cell"><span id="t2-serve" class="serve-dot"></span></div>
+        <div id="t2-prev-sets" class="prev-sets"></div>
+        <div id="t2-sets-won" class="sets-won">0</div>
+        <div id="t2-points" class="current-points">0</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      const courtId = pathParts[pathParts.length - 1] || "1";
+
+      const bugEl = document.getElementById("score-bug");
+      const metaEl = document.getElementById("match-meta");
+      const courtLabelEl = document.getElementById("court-label");
+
+      const t1CountryEl = document.getElementById("t1-country");
+      const t1NameEl = document.getElementById("t1-name");
+      const t1ServeEl = document.getElementById("t1-serve");
+      const t1PrevEl = document.getElementById("t1-prev-sets");
+      const t1SetsEl = document.getElementById("t1-sets-won");
+      const t1PtsEl = document.getElementById("t1-points");
+
+      const t2CountryEl = document.getElementById("t2-country");
+      const t2NameEl = document.getElementById("t2-name");
+      const t2ServeEl = document.getElementById("t2-serve");
+      const t2PrevEl = document.getElementById("t2-prev-sets");
+      const t2SetsEl = document.getElementById("t2-sets-won");
+      const t2PtsEl = document.getElementById("t2-points");
+
+      function formatPrevSets(row, teamIdx) {
+        const pairs = [
+          [row.set1_t1, row.set1_t2],
+          [row.set2_t1, row.set2_t2],
+          [row.set3_t1, row.set3_t2],
+        ];
+        const parts = [];
+        for (let i = 0; i < pairs.length; i++) {
+          const a = pairs[i][0];
+          const b = pairs[i][1];
+          if (a === 0 && b === 0) continue;
+          const isCurrent = a === row.current_set_t1 && b === row.current_set_t2 && i === parts.length;
+          if (!isCurrent || row.winner > 0) {
+            parts.push(teamIdx === 1 ? a : b);
+          }
+        }
+        return parts.map((v) => `<span>${v}</span>`).join("");
+      }
+
+      function render(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) {
+          bugEl.classList.add("hidden");
+          return;
+        }
+
+        const row = rows[0];
+        bugEl.classList.remove("hidden");
+
+        const metaParts = [row.event, row.round].filter(Boolean);
+        metaEl.textContent = metaParts.join(" • ") || row.tournament_name || "BADMINTON";
+        courtLabelEl.textContent = row.court_name || `COURT ${row.court_id}`;
+
+        t1CountryEl.textContent = row.team1_country || "---";
+        t1NameEl.textContent = row.team1_name || "";
+        t1ServeEl.classList.toggle("active", Boolean(row.team1_serving));
+        t1PrevEl.innerHTML = formatPrevSets(row, 1);
+        t1SetsEl.textContent = String(row.sets_won_t1 ?? 0);
+        t1PtsEl.textContent = String(row.current_set_t1 ?? 0);
+
+        t2CountryEl.textContent = row.team2_country || "---";
+        t2NameEl.textContent = row.team2_name || "";
+        t2ServeEl.classList.toggle("active", Boolean(row.team2_serving));
+        t2PrevEl.innerHTML = formatPrevSets(row, 2);
+        t2SetsEl.textContent = String(row.sets_won_t2 ?? 0);
+        t2PtsEl.textContent = String(row.current_set_t2 ?? 0);
+      }
+
+      function connect() {
+        const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const wsUrl = `${proto}//${window.location.host}/ws?court=${encodeURIComponent(courtId)}`;
+        const ws = new WebSocket(wsUrl);
+
+        ws.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            render(payload);
+          } catch (_err) {
+            // Ignore malformed message
+          }
+        };
+
+        ws.onclose = () => {
+          setTimeout(connect, 1500);
+        };
+
+        ws.onerror = () => {
+          ws.close();
+        };
+      }
+
+      connect();
+    })();
+  </script>
+</body>
+</html>

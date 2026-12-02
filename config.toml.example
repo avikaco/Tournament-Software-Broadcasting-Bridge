@@ -1,0 +1,29 @@
+# vMix Tournament Software Bridge Configuration
+# Copy this file to `config.toml` next to the executable.
+# All values can also be overridden via environment variables prefixed with `VMIX_BRIDGE_`
+# (for example: VMIX_BRIDGE_SCOREBOARD__HOST=192.168.1.50, VMIX_BRIDGE_HTTP__PORT=9000).
+
+[scoreboard]
+# IP or hostname of the VISUALXML scoreboard server
+host = "127.0.0.1"
+# TCP port of the VISUALXML scoreboard server
+port = 13334
+# Polling interval in milliseconds
+poll_interval_ms = 800
+# Backoff increment in milliseconds when consecutive failures occur
+backoff_step_ms = 200
+# Maximum polling interval in milliseconds during backoff
+max_poll_interval_ms = 5000
+# TCP read/connect timeout in milliseconds per poll attempt
+request_timeout_ms = 2000
+# Client identity sent during VISUALXML REGISTER handshake
+client_name = "Tournament TV"
+client_port = 13333
+# Set true to skip REGISTER and send UPDATESCOREBOARD directly (useful for mock/testing)
+skip_register = false
+
+[http]
+# Bind address ("0.0.0.0" exposes on LAN, "127.0.0.1" restricts to localhost)
+host = "0.0.0.0"
+# HTTP & WebSocket server port
+port = 9000
