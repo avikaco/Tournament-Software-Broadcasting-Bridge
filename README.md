@@ -48,6 +48,14 @@ Designed for local network (LAN) tournament setups (≤ 20 concurrent clients).
 
 ---
 
+## Documentation
+
+- **[Livescore Protocol (`docs/livescore-protocol.md`)](./docs/livescore-protocol.md)** — `VISUALXML` TCP wire framing (4-byte big-endian length prefix), `REGISTER`, and `UPDATESCOREBOARD` handshake/polling specification.
+- **[Livescore XML Format (`docs/livescore-xml-format.md`)](./docs/livescore-xml-format.md)** — `VISUALXML` `<COURT>` schemas for Singles, Doubles (Variant A & B), set scores, and idle courts.
+- **[Data Dictionary (`docs/data-dictionary.md`)](./docs/data-dictionary.md)** — Complete field-by-field mapping from `VISUALXML` tags/attributes to flat `VmixCourtRow` JSON fields and `/health` status.
+
+---
+
 ## Production Build Instructions
 
 ### macOS (Apple Silicon / Intel)
