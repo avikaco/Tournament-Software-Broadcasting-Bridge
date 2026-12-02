@@ -39,10 +39,10 @@ Designed for local network (LAN) tournament setups (≤ 20 concurrent clients).
 ## Endpoints
 
 | Endpoint           | Method      | Description                                                                                                    |
-| ------------------ | ----------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| ------------------ | ----------- | -------------------------------------------------------------------------------------------------------------- |
 | `/data?court=all`  | `GET`       | JSON array of **all** courts (including idle courts). Returns `[]` if no courts exist.                         |
 | `/data?court=<id>` | `GET`       | JSON array with 1 flat court object if court `<id>` has an active match, otherwise `[]`.                       |
-| `/ws`              | `WebSocket` | Passive listener (optional `?court=<id                                                                         | all>`, default `all`). Sends initial snapshot on connect, then pushes JSON array whenever state changes. |
+| `/ws`              | `WebSocket` | Passive listener (optional `?court=<id\|all>`, default `all`). Sends initial snapshot on connect, then pushes JSON array whenever state changes. |
 | `/court/<id>`      | `GET`       | BWF-style transparent broadcast score overlay for court `<id>` (auto-updates via WebSocket, hidden when idle). |
 | `/health`          | `GET`       | JSON health & scoreboard connection status.                                                                    |
 
